@@ -30,7 +30,7 @@ builder.Services.AddAuthentication("BasicAuthentication")
     .AddScheme<AuthenticationSchemeOptions, BasicAuthenticationHandler>("BasicAuthentication", null);
 
 
-builder.Services.AddControllers( x=> 
+builder.Services.AddControllers(x =>
     {
         x.Filters.Add<ExceptionFilter>();
     }
@@ -59,12 +59,12 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
-// Ensure database is created
-// using (var scope = app.Services.CreateScope())
-// {
-//     var dbContext = scope.ServiceProvider.GetRequiredService<eCommerceDbContext>();
-//     dbContext.Database.EnsureCreated();
-// }
+//Ensure database is created
+//using (var scope = app.Services.CreateScope())
+//{
+//    var dbContext = scope.ServiceProvider.GetRequiredService<eCommerceDbContext>();
+//    dbContext.Database.EnsureCreated();
+//}
 
 // Configure the HTTP request pipeline.
 //if (app.Environment.IsDevelopment())
