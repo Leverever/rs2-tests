@@ -15,6 +15,7 @@ builder.Services.AddTransient<IUserService, UserService>();
 builder.Services.AddTransient<IProductTypeService, ProductTypeService>();
 builder.Services.AddTransient<IRoleService, RoleService>();
 builder.Services.AddTransient<IUnitOfMeasureService, UnitOfMeasureService>();
+builder.Services.AddTransient<IToDoService, ToDoService>();
 
 builder.Services.AddTransient<BaseProductState>();
 builder.Services.AddTransient<InitialProductState>();
@@ -60,11 +61,52 @@ builder.Services.AddSwaggerGen(c =>
 var app = builder.Build();
 
 //Ensure database is created
-//using (var scope = app.Services.CreateScope())
-//{
-//    var dbContext = scope.ServiceProvider.GetRequiredService<eCommerceDbContext>();
-//    dbContext.Database.EnsureCreated();
-//}
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<eCommerceDbContext>();
+    dbContext.Database.EnsureCreated();
+
+    if(!dbContext.ToDos.Any())
+    {
+        List<ToDo4924> todos = new List<ToDo4924>()
+        {
+            new ToDo4924 {
+                Title = "Todo 1",
+                Description ="Opis od 1",
+                RealizationDate = DateTime.Now,
+                Status = eCommerce.Model.ToDoStatus.U_Toku,
+                UserId = dbContext.Users.First().Id
+            },
+
+            new ToDo4924 {
+                Title = "Todo 2",
+                Description ="Opis od 2",
+                RealizationDate = DateTime.Now,
+                Status = eCommerce.Model.ToDoStatus.U_Toku,
+                UserId = dbContext.Users.Last().Id
+            },
+
+            new ToDo4924 {
+                Title = "Todo 3",
+                Description ="Opis od 3",
+                RealizationDate = DateTime.Now,
+                Status = eCommerce.Model.ToDoStatus.U_Toku,
+                UserId = dbContext.Users.First().Id
+            },
+
+            new ToDo4924 {
+                Title = "Todo 4",
+                Description ="Opis od 4",
+                RealizationDate = DateTime.Now,
+                Status = eCommerce.Model.ToDoStatus.U_Toku,
+                UserId = dbContext.Users.Last().Id
+            }
+        };
+
+        dbContext.ToDos.AddRange(todos);
+        dbContext.SaveChanges();
+    }
+}
 
 // Configure the HTTP request pipeline.
 //if (app.Environment.IsDevelopment())
