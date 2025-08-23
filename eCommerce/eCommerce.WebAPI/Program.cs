@@ -66,7 +66,43 @@ using (var scope = app.Services.CreateScope())
     var dbContext = scope.ServiceProvider.GetRequiredService<eCommerceDbContext>();
     dbContext.Database.EnsureCreated();
 
-    if(!dbContext.ToDos.Any())
+    if (!dbContext.Roles.Any())
+    {
+        var roleService = scope.ServiceProvider.GetRequiredService<IRoleService>();
+        await roleService.CreateAsync(new eCommerce.Model.Requests.RoleUpsertRequest()
+        {
+            IsActive = true,
+            Name = "Admin",
+            Description = "desc"
+        });
+
+        var userService = scope.ServiceProvider.GetRequiredService<IUserService>();
+        await userService.CreateAsync(new eCommerce.Model.Requests.UserUpsertRequest()
+        {
+            IsActive = true,
+            Email = "admin@admin.com",
+            FirstName = "admin1",
+            LastName = "admin1",
+            Password = "qweasd",
+            Username = "admin",
+            PhoneNumber = "1234567890",
+            RoleIds = new List<int> { 1 }
+        });
+
+        await userService.CreateAsync(new eCommerce.Model.Requests.UserUpsertRequest()
+        {
+            IsActive = true,
+            Email = "admin@admin1.com",
+            FirstName = "admin2",
+            LastName = "admin2",
+            Password = "qweasd",
+            Username = "user",
+            PhoneNumber = "1234567890",
+            RoleIds = new List<int> { 1 }
+        });
+    }
+
+    if (!dbContext.ToDos.Any())
     {
         List<ToDo4924> todos = new List<ToDo4924>()
         {
@@ -83,7 +119,7 @@ using (var scope = app.Services.CreateScope())
                 Description ="Opis od 2",
                 RealizationDate = DateTime.Now,
                 Status = eCommerce.Model.ToDoStatus.U_Toku,
-                UserId = dbContext.Users.Last().Id
+                UserId = dbContext.Users.OrderBy(u => u.Id).Last().Id
             },
 
             new ToDo4924 {
@@ -99,7 +135,7 @@ using (var scope = app.Services.CreateScope())
                 Description ="Opis od 4",
                 RealizationDate = DateTime.Now,
                 Status = eCommerce.Model.ToDoStatus.U_Toku,
-                UserId = dbContext.Users.Last().Id
+                UserId = dbContext.Users.OrderBy(u => u.Id).Last().Id
             }
         };
 
