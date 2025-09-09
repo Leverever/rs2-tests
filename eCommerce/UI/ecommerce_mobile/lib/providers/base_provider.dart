@@ -13,12 +13,12 @@ abstract class BaseProvider<T> with ChangeNotifier {
   BaseProvider(String endpoint) {
     _endpoint = endpoint;
     _baseUrl = const String.fromEnvironment("baseUrl",
-        defaultValue: "http://10.0.2.2:5121/api/");
+        defaultValue: "http://localhost:5121/api/");
   }
 
   Future<SearchResult<T>> get({dynamic filter}) async {
     var url = "$_baseUrl$_endpoint";
-
+    print(url);
     if (filter != null) {
       var queryString = getQueryString(filter);
       url = "$url?$queryString";
@@ -34,9 +34,16 @@ abstract class BaseProvider<T> with ChangeNotifier {
 
       var result = SearchResult<T>();
 
-      result.totalCount = data['totalCount'];
-      result.items = List<T>.from(data["items"].map((e) => fromJson(e)));
-
+      if(data is List)
+      {
+        result.totalCount = data.length;
+        result.items = List<T>.from(data.map((e) => fromJson(e)));
+      }
+      else
+      {
+        result.totalCount = data['totalCount'];
+        result.items = List<T>.from(data["items"].map((e) => fromJson(e)));
+      }
 
       return result;
     } else {

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Internal;
 
 namespace eCommerce.Services.Database
 {
@@ -22,10 +23,75 @@ namespace eCommerce.Services.Database
         public DbSet<CartItem> CartItems { get; set; }
         public DbSet<ProductType> ProductTypes { get; set; }
         public DbSet<UnitOfMeasure> UnitsOfMeasure { get; set; }
+        public DbSet<ActivityIB123321> Activities { get; set; }
+        public DbSet<UserActivityIB123321> UserActivities { get; set; }
+        public DbSet<RewardRuleIB123321> RewardRules { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            //modelBuilder.Entity<ActivityIB123321>().HasData(new List<ActivityIB123321>
+            //{
+            //    new ActivityIB123321() {
+            //        Id = 1,
+            //        Description = "Opis 1",
+            //        DueDate = DateTime.Now.AddDays(10),
+            //        Name = "Organizacija sastanka"
+            //    } ,
+            //    new ActivityIB123321() {
+            //        Id = 2,
+            //        Description = "Opis 2",
+            //        DueDate = DateTime.Now.AddDays(10),
+            //        Name = "Izrada prezentacije"
+            //    } ,
+            //    new ActivityIB123321() {
+            //        Id = 3,
+            //        Description = "Opis 3",
+            //        DueDate = DateTime.Now.AddDays(10),
+            //        Name = "Analiza projekta"
+            //    } ,
+            //});
+
+            //modelBuilder.Entity<RewardRuleIB123321>().HasData(new List<RewardRuleIB123321>()
+            //{
+            //    new RewardRuleIB123321() {
+            //        Id = 1,
+            //        ActivityId = 2,
+            //        RewardTitle = "Presentation - 10 points",
+            //        MaxDaysToComplete = 10,
+            //        NumberOfPoints = 10
+            //    } ,
+            //    new RewardRuleIB123321() {
+            //        Id = 2,
+            //        ActivityId = 3,
+            //        RewardTitle = "Analiza - 10 points",
+            //        MaxDaysToComplete = 10,
+            //        NumberOfPoints = 10
+            //    } ,
+            //});
+
+            //modelBuilder.Entity<UserActivityIB123321>().HasData(new List<UserActivityIB123321>()
+            //{
+            //    new UserActivityIB123321()
+            //    {
+            //        Id = 1,
+            //        ActivityId = 3,
+            //        UserId = 1,
+            //        Status = eCommerce.Model.ActivityStatus.Assigned,
+            //        Note = "Note",
+            //        DateAssigned = DateTime.Now,
+            //    },
+            //    new UserActivityIB123321()
+            //    {
+            //        Id = 2,
+            //        ActivityId = 2,
+            //        UserId = 2,
+            //        Status = eCommerce.Model.ActivityStatus.Assigned,
+            //        Note = "Note",
+            //        DateAssigned = DateTime.Now,
+            //    }
+            //});
 
             // Configure User entity
             modelBuilder.Entity<User>()
