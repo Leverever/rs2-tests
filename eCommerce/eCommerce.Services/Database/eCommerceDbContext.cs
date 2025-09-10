@@ -22,10 +22,15 @@ namespace eCommerce.Services.Database
         public DbSet<CartItem> CartItems { get; set; }
         public DbSet<ProductType> ProductTypes { get; set; }
         public DbSet<UnitOfMeasure> UnitsOfMeasure { get; set; }
+        public DbSet<Transakcija25062025> Transactions { get; set; }
+        public DbSet<KategorijaTransakcije25062025> TransactionCategories { get; set; }
+        public DbSet<TransakcijaLog25062025> TransactionLog { get; set; }
+        public DbSet<FinansijskiLimit25062025> FinancialLimits { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
 
             // Configure User entity
             modelBuilder.Entity<User>()
