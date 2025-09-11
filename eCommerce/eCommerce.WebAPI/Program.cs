@@ -5,6 +5,7 @@ using eCommerce.WebAPI.Filters;
 using Mapster;
 using MapsterMapper;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,6 +16,9 @@ builder.Services.AddTransient<IUserService, UserService>();
 builder.Services.AddTransient<IProductTypeService, ProductTypeService>();
 builder.Services.AddTransient<IRoleService, RoleService>();
 builder.Services.AddTransient<IUnitOfMeasureService, UnitOfMeasureService>();
+builder.Services.AddTransient<IChallengeService, ChallengeService>();
+builder.Services.AddTransient<IUserChallengeService, UserChallengeService>();
+builder.Services.AddTransient<IPeerChallengeService, PeerChallengeService>();
 
 builder.Services.AddTransient<BaseProductState>();
 builder.Services.AddTransient<InitialProductState>();
@@ -60,11 +64,94 @@ builder.Services.AddSwaggerGen(c =>
 var app = builder.Build();
 
 //Ensure database is created
-//using (var scope = app.Services.CreateScope())
-//{
-//    var dbContext = scope.ServiceProvider.GetRequiredService<eCommerceDbContext>();
-//    dbContext.Database.EnsureCreated();
-//}
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<eCommerceDbContext>();
+    dbContext.Database.EnsureCreated();
+    if (!dbContext.Roles.Any())
+    {
+        var roleService = scope.ServiceProvider.GetRequiredService<IRoleService>();
+        await roleService.CreateAsync(new eCommerce.Model.Requests.RoleUpsertRequest()
+        {
+            IsActive = true,
+            Name = "Admin",
+            Description = "desc"
+        });
+
+        var userService = scope.ServiceProvider.GetRequiredService<IUserService>();
+        await userService.CreateAsync(new eCommerce.Model.Requests.UserUpsertRequest()
+        {
+            IsActive = true,
+            Email = "admin@admin.com",
+            FirstName = "admin1",
+            LastName = "admin1",
+            Password = "qweasd",
+            Username = "admin",
+            PhoneNumber = "1234567890",
+            RoleIds = new List<int> { 1 }
+        });
+
+        await userService.CreateAsync(new eCommerce.Model.Requests.UserUpsertRequest()
+        {
+            IsActive = true,
+            Email = "admin@admin1.com",
+            FirstName = "admin2",
+            LastName = "admin2",
+            Password = "qweasd",
+            Username = "user",
+            PhoneNumber = "1234567890",
+            RoleIds = new List<int> { 1 }
+        });
+
+        if(!dbContext.PeerChallenges.Any() && dbContext.Challenges.Any())
+        {
+            dbContext.PeerChallenges.AddRange(
+                new PeerChallenge14072025()
+                {
+                    ChallengeId = 1,
+                    ChallengedId = 1,
+                    ChallengerId = 2,
+                    CreatedAt = DateTime.Now,
+                    Message = "Nema poruke",
+                    Status = eCommerce.Model.PeerStatus.Sent,
+                },
+                new PeerChallenge14072025()
+                {
+                    ChallengeId = 2,
+                    ChallengedId = 2,
+                    ChallengerId = 1,
+                    CreatedAt = DateTime.Now,
+                    Message = "Nema poruke",
+                    Status = eCommerce.Model.PeerStatus.Sent,
+                },
+                new PeerChallenge14072025()
+                {
+                    ChallengeId = 3,
+                    ChallengedId = 1,
+                    ChallengerId = 3,
+                    CreatedAt = DateTime.Now,
+                    Message = "Nema poruke",
+                    Status = eCommerce.Model.PeerStatus.Accepted,
+                }
+            );
+
+            await dbContext.SaveChangesAsync();
+
+            dbContext.UserChallenges.Add(
+                new UserChallenge14072025()
+                {
+                    Status = eCommerce.Model.ChallengeStatus.Accepted,
+                    AcceptedDate = DateTime.Now,
+                    ChallengeId = 3,
+                    UserId = 1,
+                    Progress = 0,
+                }
+            );
+            await dbContext.SaveChangesAsync();
+        }
+
+    }
+}
 
 // Configure the HTTP request pipeline.
 //if (app.Environment.IsDevelopment())

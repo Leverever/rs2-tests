@@ -7,17 +7,16 @@ import 'package:ecommerce_mobile/providers/auth_provider.dart';
 import 'package:http/http.dart';
 
 abstract class BaseProvider<T> with ChangeNotifier {
-  static String? _baseUrl;
-  String _endpoint = "";
+  static String? baseUrl;
+  String endpoint = "";
 
-  BaseProvider(String endpoint) {
-    _endpoint = endpoint;
-    _baseUrl = const String.fromEnvironment("baseUrl",
-        defaultValue: "http://10.0.2.2:5121/api/");
+  BaseProvider(this.endpoint) {
+    baseUrl = const String.fromEnvironment("baseUrl",
+        defaultValue: "http://localhost:5121/api/");
   }
 
   Future<SearchResult<T>> get({dynamic filter}) async {
-    var url = "$_baseUrl$_endpoint";
+    var url = "$baseUrl$endpoint";
 
     if (filter != null) {
       var queryString = getQueryString(filter);
@@ -34,9 +33,13 @@ abstract class BaseProvider<T> with ChangeNotifier {
 
       var result = SearchResult<T>();
 
-      result.totalCount = data['totalCount'];
-      result.items = List<T>.from(data["items"].map((e) => fromJson(e)));
-
+      if (data is List) {
+        result.totalCount = data.length;
+        result.items = List<T>.from(data.map((e) => fromJson(e)));
+      } else {
+        result.totalCount = data['totalCount'];
+        result.items = List<T>.from(data["items"].map((e) => fromJson(e)));
+      }
 
       return result;
     } else {
@@ -46,7 +49,7 @@ abstract class BaseProvider<T> with ChangeNotifier {
   }
 
   Future<T> insert(dynamic request) async {
-    var url = "$_baseUrl$_endpoint";
+    var url = "$baseUrl$endpoint";
     var uri = Uri.parse(url);
     var headers = createHeaders();
 
@@ -62,7 +65,7 @@ abstract class BaseProvider<T> with ChangeNotifier {
   }
 
   Future<T> update(int id, [dynamic request]) async {
-    var url = "$_baseUrl$_endpoint/$id";
+    var url = "$baseUrl$endpoint/$id";
     var uri = Uri.parse(url);
     var headers = createHeaders();
 

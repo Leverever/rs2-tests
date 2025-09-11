@@ -22,10 +22,76 @@ namespace eCommerce.Services.Database
         public DbSet<CartItem> CartItems { get; set; }
         public DbSet<ProductType> ProductTypes { get; set; }
         public DbSet<UnitOfMeasure> UnitsOfMeasure { get; set; }
+        public DbSet<Challenge14072025> Challenges { get; set; }
+        public DbSet<ChallengeReward14072025> Rewards { get; set; }
+        public DbSet<UserChallenge14072025> UserChallenges { get; set; }
+        public DbSet<PeerChallenge14072025> PeerChallenges { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<Challenge14072025>().HasData(
+                new Challenge14072025()
+                {
+                    Id = 1,
+                    Name = "Proèitaj knjigu",
+                    Type = eCommerce.Model.ChallengeType.Educational,
+                    SuccessRule = 10
+                },
+                new Challenge14072025()
+                {
+                    Id = 2,
+                    Name = "Pokušaj istrèati 5km",
+                    Type = eCommerce.Model.ChallengeType.Physical,
+                    SuccessRule = 5
+                },
+                new Challenge14072025()
+                {
+                    Id = 3,
+                    Name = "Napiši blog",
+                    Type = eCommerce.Model.ChallengeType.Social,
+                    SuccessRule = 10
+                }
+            );
+
+            modelBuilder.Entity<ChallengeReward14072025>().HasData(
+                new ChallengeReward14072025()
+                {
+                    Id = 1,
+                    ChallengeId = 1,
+                    Criteria = 1,
+                    RewardType = "Bodovi",
+                    Name = "Bookworm"
+                },
+                new ChallengeReward14072025()
+                {
+                    Id = 2,
+                    ChallengeId = 3,
+                    Criteria = 5,
+                    RewardType = "Digitalni Badge",
+                    Name = "Influencer"
+                }
+            );
+
+            // Configure PeerChallenge relationships explicitly
+            modelBuilder.Entity<PeerChallenge14072025>()
+                .HasOne(pc => pc.Challenger)
+                .WithMany()
+                .HasForeignKey(pc => pc.ChallengerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<PeerChallenge14072025>()
+                .HasOne(pc => pc.Challenged)
+                .WithMany()
+                .HasForeignKey(pc => pc.ChallengedId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<PeerChallenge14072025>()
+                .HasOne(pc => pc.Challenge)
+                .WithMany()
+                .HasForeignKey(pc => pc.ChallengeId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             // Configure User entity
             modelBuilder.Entity<User>()
@@ -180,4 +246,4 @@ namespace eCommerce.Services.Database
                 .IsUnique();
         }
     }
-} 
+}

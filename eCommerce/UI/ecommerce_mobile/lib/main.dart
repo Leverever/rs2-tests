@@ -1,9 +1,13 @@
 import 'package:ecommerce_mobile/model/cart_provider.dart';
 import 'package:ecommerce_mobile/providers/auth_provider.dart';
+import 'package:ecommerce_mobile/providers/challenge_provider.dart';
 import 'package:ecommerce_mobile/providers/logged_product_provider.dart';
+import 'package:ecommerce_mobile/providers/peer_challenge_provider.dart';
 import 'package:ecommerce_mobile/providers/product_provider.dart';
 import 'package:ecommerce_mobile/providers/product_type_provider.dart';
 import 'package:ecommerce_mobile/providers/unit_of_measure_provider.dart';
+import 'package:ecommerce_mobile/providers/user_challenge_provider.dart';
+import 'package:ecommerce_mobile/providers/user_provider.dart';
 import 'package:ecommerce_mobile/screens/product_list.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -16,8 +20,14 @@ void main() {
         create: (context) => UnitOfMeasureProvider()),
     ChangeNotifierProvider<ProductTypeProvider>(
         create: (context) => ProductTypeProvider()),
-    ChangeNotifierProvider<CartProvider>(
-        create: (context) => CartProvider()),
+    ChangeNotifierProvider<CartProvider>(create: (context) => CartProvider()),
+    ChangeNotifierProvider<UserProvider>(create: (context) => UserProvider()),
+    ChangeNotifierProvider<ChallengeProvider>(
+        create: (context) => ChallengeProvider()),
+    ChangeNotifierProvider<UserChallengeProvider>(
+        create: (context) => UserChallengeProvider()),
+    ChangeNotifierProvider<PeerChallengeProvider>(
+        create: (context) => PeerChallengeProvider()),
   ], child: const MyLoginApp()));
 }
 
@@ -43,124 +53,138 @@ class LoginPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    
     return Scaffold(
       body: SingleChildScrollView(
-          child: Column(
-            children: [
-              Container(
-                height: 400,
-                decoration: BoxDecoration(
+        child: Column(
+          children: [
+            Container(
+              height: 400,
+              decoration: BoxDecoration(
                   image: DecorationImage(
-                    image: AssetImage("assets/images/background.png"),
-                    fit: BoxFit.fill
+                      image: AssetImage("assets/images/background.png"),
+                      fit: BoxFit.fill)),
+              child: Stack(
+                children: [
+                  Positioned(
+                    left: 30,
+                    top: 0,
+                    width: 120,
+                    height: 160,
+                    child: Container(
+                      decoration: BoxDecoration(
+                          image: DecorationImage(
+                              image: AssetImage("assets/images/light-1.png"))),
+                    ),
+                  ),
+                  Positioned(
+                    right: 30,
+                    top: 0,
+                    width: 140,
+                    height: 200,
+                    child: Container(
+                      decoration: BoxDecoration(
+                          image: DecorationImage(
+                              image: AssetImage("assets/images/clock.png"))),
+                    ),
+                  ),
+                  Container(
+                    child: Center(
+                      child: Text(
+                        "Login",
+                        style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 45,
+                            fontWeight: FontWeight.bold),
+                      ),
+                    ),
                   )
-                ),
-                child: Stack(
+                ],
+              ),
+            ),
+            Container(
+              child: Padding(
+                padding: EdgeInsets.all(20),
+                child: Column(
                   children: [
-                    Positioned(
-                        left: 30,
-                        top: 0,
-                        width: 120,
-                        height: 160,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            image: DecorationImage(image: AssetImage("assets/images/light-1.png"))
-                          ),
-                        ),
+                    Container(
+                      decoration: BoxDecoration(
+                          border: Border(
+                              bottom: BorderSide(color: Colors.grey[350]!))),
+                      child: TextField(
+                        controller: _usernameController,
+                        decoration: InputDecoration(
+                            border: InputBorder.none,
+                            hintText: "Username",
+                            hintStyle: TextStyle(color: Colors.grey[350])),
                       ),
-                      Positioned(
-                        right: 30,
-                        top: 0,
-                        width: 140,
-                        height: 200,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            image: DecorationImage(image: AssetImage("assets/images/clock.png"))
-                           
-                          ),
-                        ),
-                      ),
-                      Container(
-                        child: Center(
-                          child: Text("Login", style: TextStyle(color: Colors.white, fontSize: 45, fontWeight: FontWeight.bold),),
-                        ),
-                      )
+                    ),
+                    TextField(
+                      controller: _passwordController,
+                      decoration: InputDecoration(
+                          border: InputBorder.none,
+                          hintText: "Password",
+                          hintStyle: TextStyle(color: Colors.grey[350])),
+                    )
                   ],
                 ),
               ),
-              Container(
-                child: Padding(
-                  padding: EdgeInsets.all(20),
-                  child: Column(
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Colors.grey[350]!))),
-                        child: TextField(
-                          controller: _usernameController,
-                          decoration: InputDecoration(
-                            border: InputBorder.none,
-                            
-                            hintText: "Username",
-                            hintStyle: TextStyle(color: Colors.grey[350])
-                          ),
-                        ),
-                      ),
-                      TextField(
-                        controller: _passwordController,
-                        decoration: InputDecoration(
-                          border: InputBorder.none,
-                          hintText: "Password",
-                          hintStyle: TextStyle(color: Colors.grey[350])
-                        ),
-                      )
-                    ],
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(20.0),
-                child: Container(
-                  height: 50,
-                  decoration: BoxDecoration(
+            ),
+            Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: Container(
+                height: 50,
+                decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
-                    gradient: LinearGradient(
-                      colors: [
-                        Color.fromRGBO(143, 148, 251, 1),
+                    gradient: LinearGradient(colors: [
+                      Color.fromRGBO(143, 148, 251, 1),
                       Color.fromRGBO(143, 148, 251, .6)
-                      ]
-                    )
-                  ),
-                  child: InkWell(
-                    onTap: () async {
-                      ProductProvider provider = new ProductProvider();
-                    
-                    print("credentials: ${_usernameController.text} : ${_passwordController.text}");
+                    ])),
+                child: InkWell(
+                  onTap: () async {
+                    ProductProvider provider = new ProductProvider();
+
+                    print(
+                        "credentials: ${_usernameController.text} : ${_passwordController.text}");
                     AuthProvider.username = _usernameController.text;
                     AuthProvider.password = _passwordController.text;
 
-                    if (_usernameController.text == "") {
-
-                    }
+                    if (_usernameController.text == "") {}
                     try {
                       await provider.get();
-                      Navigator.of(context).push(MaterialPageRoute(builder:  (context) => ProductList()));
-
+                      Navigator.of(context).push(MaterialPageRoute(
+                          builder: (context) => ProductList()));
                     } on Exception catch (e) {
-                      showDialog(context: context, builder: (context) => AlertDialog(title: Text("Error"), actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text("OK"))], content: Text(e.toString()),));
+                      showDialog(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                                title: Text("Error"),
+                                actions: [
+                                  TextButton(
+                                      onPressed: () => Navigator.pop(context),
+                                      child: Text("OK"))
+                                ],
+                                content: Text(e.toString()),
+                              ));
                     }
-                    },
-                    child: Center(child: Text("Login", style: TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.bold),),),
+                  },
+                  child: Center(
+                    child: Text(
+                      "Login",
+                      style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 25,
+                          fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ),
-              )
-            ],
-          ),
+              ),
+            )
+          ],
+        ),
       ),
     );
   }
 }
-
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});

@@ -29,7 +29,7 @@ namespace eCommerce.Services
 
             int? totalCount = null;
             if (search.IncludeTotalCount){
-                totalCount = await query.CountAsync();
+                totalCount = query.Count();
             }
 
             if (!search.RetrieveAll)
@@ -46,7 +46,7 @@ namespace eCommerce.Services
 
             
             
-            var list = await query.ToListAsync();
+            var list = query.ToList();
             return new PagedResult<T>
             {   
                 Items = list.Select(MapToResponse).ToList(),
